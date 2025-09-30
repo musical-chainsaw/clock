@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clock.</title>
+  <link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Boldonse&family=Doto:wght@100..900&family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Rubik+Bubbles&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4CAF50">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('Service Worker registered.', reg))
+        .catch(err => console.log('Service Worker failed:', err));
+    });
+  }
+</script>
+
+</head>
+
+<body>
+  <nav id="sigma">
+<div id="weather-container">
+  <p id="temperature"></p>
+  <img id="icon" src="" alt="">
+    <p id="wind"></p>
+</div>
+
+  </nav>
+  <main>
+    <div id="hour1"></div>
+    <div id="hour2"></div>
+    <div id="colon">:</div>
+    <div id="minute1"></div>
+    <div id="minute2"></div>
+  </main>
+
+  <script>
+function updateClock() {
+  const now = new Date();
+  let hours = now.getHours();
+  const minutes = now.getMinutes();
+  const seconds = now.getSeconds();
+
+  // 12h Format
+  hours = hours % 12 || 12;
+
+  const hourStr = hours.toString();
+  const minuteStr = minutes.toString().padStart(2, '0');
+
+  // === Fadeout logic ===
+  document.querySelectorAll('#hour1, #hour2, #minute1, #minute2')
+    .forEach(el => el.classList.remove('fadeout', 'fadein'));
+
+  if (seconds === 59) {
+    // Minute2 will change
+    document.getElementById('minute2').classList.add('fadeout');
+
+    if (minuteStr[1] === '9') {
+      // Minute1 will also change
+      document.getElementById('minute1').classList.add('fadeout');
+
+      if (minuteStr[0] === '5') {
+        // At :59 → hour changes
+        document.getElementById('hour2').classList.add('fadeout');
+
+        if (hourStr.length === 2 && hourStr[1] === '9') {
+          document.getElementById('hour1').classList.add('fadeout');
+        }
+      }
+    }
+  }
+
+  // === Fill digits (with fadein for changed ones) ===
+  const setDigit = (id, newVal) => {
+    const el = document.getElementById(id);
+    if (el.textContent !== newVal) {
+      el.textContent = newVal;
+      el.classList.add('fadein');
+      setTimeout(() => el.classList.remove('fadein'), 900);
+    }
+  };
+
+  setDigit('hour1', hourStr.length === 2 ? hourStr[0] : '');
+  setDigit('hour2', hourStr.length === 2 ? hourStr[1] : hourStr[0]);
+  setDigit('minute1', minuteStr[0]);
+  setDigit('minute2', minuteStr[1]);
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+
+  // Replace with your OpenWeatherMap API key
+const API_KEY = "cf3a3008f760c31160cbc01414724f1c"; 
+
+// Example city
+const city = "Rosenheim";
+const units = "metric"; // "metric" for °C, "imperial" for °F
+
+// API URL
+const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=${units}&appid=${API_KEY}`;
+
+document.addEventListener("DOMContentLoaded", () => {
+  function getWeatherIcon(weatherId) {
+    if (weatherId >= 200 && weatherId <= 232) return "thunderstorm.png";
+    if (weatherId >= 300 && weatherId <= 501) return "rain.png";
+    if (weatherId >= 502 && weatherId <= 531) return "heavyRain.png";
+    if ([600, 620, 621].includes(weatherId)) return "lightSnow.png";
+    if ([601, 602, 621, 622].includes(weatherId)) return "snow.png";
+    if ([611, 612, 613, 615, 616].includes(weatherId)) return "sleet.png";
+    if ([701, 721, 741].includes(weatherId)) return "foggy.png";
+    if ([800, 801].includes(weatherId)) return "clear.png";
+    if ([802, 803].includes(weatherId)) return "cloudy.png";
+    if (weatherId === 804) return "overcast.png";
+    return "default.png";
+  }
+
+  function getWindCategory(speed) {
+    if (speed < 1) return "";
+    if (speed < 6) return "windy";
+    return "stormy";
+  }
+
+  function fetchWeather() {
+    fetch(url)
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+      })
+      .then(data => {
+        document.getElementById("temperature").textContent = `${Math.round(data.main.temp)} °C`;
+        document.getElementById("wind").textContent = `${getWindCategory(data.wind.speed)}`;
+        document.getElementById("icon").src = `${getWeatherIcon(data.weather[0].id)}`;
+        document.getElementById("icon").alt = data.weather[0].description;
+      })
+      .catch(error => {
+        console.error("Error fetching weather data:", error);
+      });
+  }
+
+  // Fetch once on load
+  fetchWeather();
+
+  // Refresh every 10 minutes (600,000 ms)
+  setInterval(fetchWeather, 600000);
+});
+
+
+  </script>
+</body>
+
+</html>

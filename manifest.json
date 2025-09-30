@@ -1,0 +1,67 @@
+{
+  "name": "StandBy",
+  "short_name": "StandBy",
+  "description": "A digital clock with live weather updates",
+  "start_url": "/clock/index.html",
+  "display": "fullscreen",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "landscape",
+  "icons": [
+    {
+      "src": "/clock/overcast.png",
+      "sizes": "50x50",
+      "type": "image/png"
+    },
+    {
+      "src": "/clock/thunderstorm.png",
+      "sizes": "50x50",
+      "type": "image/png"
+    },
+    {
+      "src": "/clock/rain.png",
+      "sizes": "50x50",
+      "type": "image/png"
+    },
+    {
+      "src": "/clock/heavyRain.png",
+      "sizes": "50x50",
+      "type": "image/png"
+    },
+    {
+      "src": "/clock/snow.png",
+      "sizes": "50x50",
+      "type": "image/png"
+    },
+    {
+      "src": "/clock/lightSnow.png",
+      "sizes": "50x50",
+      "type": "image/png"
+    },
+    {
+      "src": "/clock/sleet.png",
+      "sizes": "50x50",
+      "type": "image/png"
+    },
+    {
+      "src": "/clock/foggy.png",
+      "sizes": "50x50",
+      "type": "image/png"
+    },
+    {
+      "src": "/clock/clear.png",
+      "sizes": "50x50",
+      "type": "image/png"
+    },
+    {
+      "src": "/clock/cloudy.png",
+      "sizes": "50x50",
+      "type": "image/png"
+    },
+    {
+      "src": "/clock/main.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    }
+  ]
+}
